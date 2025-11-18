@@ -20,7 +20,7 @@ class TwentyFortyEightApp extends ConsumerWidget {
       themeMode: ref.watch(themeProvider),
       theme: ThemeConstants.lightTheme,
       darkTheme: ThemeConstants.darkTheme,
-      initialRoute: BoardScreen.route,
+      initialRoute: HomeScreen.route,
       onGenerateRoute: (settings) {
         switch (settings.name) {
           case BoardScreen.route:
@@ -30,6 +30,10 @@ class TwentyFortyEightApp extends ConsumerWidget {
           case HomeScreen.route:
             return CupertinoPageRoute(
               builder: (context) => HomeScreen(args: settings.arguments),
+            );
+          case HighScoresScreen.route:
+            return CupertinoPageRoute(
+              builder: (context) => HighScoresScreen(args: settings.arguments),
             );
           case HighScoresScreen.route:
             return CupertinoPageRoute(

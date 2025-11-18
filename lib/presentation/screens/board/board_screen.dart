@@ -137,18 +137,50 @@ class _BoardScreenInternalState extends ConsumerState<_BoardScreenInternal>
   @override
   Widget build(BuildContext context) {
     ref.read(gameCubitProvider.bloc).load(widget.boardArgs.gameMode);
-    return GameMovementDetector(
-      onSwipe: (direction) async {
-        log(direction.toString());
-        if (ref.read(gameCubitProvider.bloc).move(direction)) {
-          _moveController.forward(from: 0.0);
+    return BlocListener<GameCubit, GameState>(
+      bloc: ref.read(gameCubitProvider.bloc),
+      listener: (context, state) {
+        if (state.status == GameStatus.promptForName) {
+          showDialog(
+            context: context,
+            builder: (context) {
+              final controller = TextEditingController();
+              return AlertDialog(
+                title: const Text('New High Score!'),
+                content: TextField(
+                  controller: controller,
+                  decoration: const InputDecoration(
+                    labelText: 'Enter your name',
+                  ),
+                ),
+                actions: [
+                  TextButton(
+                    onPressed: () {
+                      ref
+                          .read(gameCubitProvider.bloc)
+                          .saveHighScore(controller.text);
+                      Navigator.of(context).pop();
+                    },
+                    child: const Text('Save'),
+                  ),
+                ],
+              );
+            },
+          );
         }
       },
-      child: Scaffold(
-        appBar: AppBar(actions: [ThemeToggleButton()], leading: SizedBox()),
-        body: Column(
-          crossAxisAlignment: CrossAxisAlignment.center,
-          mainAxisAlignment: MainAxisAlignment.spaceAround,
+      child: GameMovementDetector(
+        onSwipe: (direction) async {
+          log(direction.toString());
+          if (ref.read(gameCubitProvider.bloc).move(direction)) {
+            _moveController.forward(from: 0.0);
+          }
+        },
+        child: Scaffold(
+          appBar: AppBar(actions: [ThemeToggleButton()], leading: SizedBox()),
+          body: Column(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            mainAxisAlignment: MainAxisAlignment.spaceAround,
           children: [
             // Title
             Padding(

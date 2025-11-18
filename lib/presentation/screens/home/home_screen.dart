@@ -25,9 +25,22 @@ class _HomeScreenInternal extends StatelessWidget {
       ),
       body: Center(
         child: Column(
-          // wireframe for each widget.
           mainAxisAlignment: MainAxisAlignment.center,
-          children: <Widget>[const Text('something')],
+          children: <Widget>[
+            ElevatedButton(
+              onPressed: () {
+                Navigator.of(context).pushNamed('/board');
+              },
+              child: const Text('New Game'),
+            ),
+            const SizedBox(height: 16),
+            ElevatedButton(
+              onPressed: () {
+                Navigator.of(context).pushNamed('/high_scores');
+              },
+              child: const Text('High Scores'),
+            ),
+          ],
         ),
       ),
     );

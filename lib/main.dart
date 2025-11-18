@@ -5,9 +5,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:game2048/presentation/app.dart';
+import 'package:game2048/data/services/hive_service.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:hydrated_bloc/hydrated_bloc.dart';
-import 'package:path_provider/path_provider.dart';
 
 Future<void> main() async {
   await initialize();
@@ -19,13 +19,12 @@ Future<void> initialize() async {
   // Orientations
   await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
   // Path-provider
-  final directory = await getApplicationDocumentsDirectory();
   // Init Bloc storage
   HydratedBloc.storage = await HydratedStorage.build(
-    storageDirectory: directory,
+    storageDirectory: await getApplicationDocumentsDirectory(),
   );
   // Hive
-  await Hive.initFlutter(directory.path);
+  await HiveService.init();
   // Desktop size
   if (Platform.isWindows || Platform.isLinux || Platform.isMacOS) {
     await DesktopWindow.setMinWindowSize(Size(400, 700));

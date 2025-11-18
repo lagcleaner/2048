@@ -230,6 +230,16 @@ class GameCubit extends Cubit<GameState> {
       }
     }
 
+    if (gameOver) {
+      final box = Hive.box<HighScore>(HiveService.highScoreBox);
+      final highScores = box.values.toList().cast<HighScore>();
+      highScores.sort((a, b) => b.score.compareTo(a.score));
+      if (highScores.length < 10 || state.score > highScores.last.score) {
+        emit(state.copyWith(status: GameStatus.promptForName));
+        return;
+      }
+    }
+
     emit(
       state.copyWith(
         tiles: tiles,
@@ -334,6 +344,18 @@ class GameCubit extends Cubit<GameState> {
     if (result.isSuccess) {
       log("------------ Saved Game ----------------");
     }
+  }
+
+  void saveHighScore(String name) {
+    final box = Hive.box<HighScore>(HiveService.highScoreBox);
+    box.add(
+      HighScore(
+        name: name,
+        score: state.score,
+        date: DateTime.now(),
+      ),
+    );
+    emit(state.copyWith(status: GameStatus.over));
   }
 }
 
